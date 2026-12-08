@@ -451,7 +451,7 @@
     estado.mesRelatorio = mes;
     if ($('fMesRelatorio')) $('fMesRelatorio').value = mes;
 
-    let previsto = 0, recebido = 0, atrasado = 0;
+    let previsto = 0, recebido = 0, atrasado = 0, cancelado = 0;
     const porDia = {};
 
     estado.clientes.forEach((c) => {
@@ -464,12 +464,15 @@
       } else if (c.situacao === 'Pendente') {
         previsto += c.valor;
         if (diasAte(c.data) < 0) atrasado += c.valor;
+      } else if (c.situacao === 'Cancelado') {
+        cancelado += c.valor;
       }
     });
 
     if ($('relPrevisto')) $('relPrevisto').textContent = formatarMoeda(previsto);
     if ($('relRecebido')) $('relRecebido').textContent = formatarMoeda(recebido);
     if ($('relAtrasado')) $('relAtrasado').textContent = formatarMoeda(atrasado);
+    if ($('relCancelado')) $('relCancelado').textContent = formatarMoeda(cancelado);
 
     const [ano, m] = mes.split('-').map(Number);
     if ($('calTituloMes')) $('calTituloMes').textContent = pad(m) + '/' + ano;
