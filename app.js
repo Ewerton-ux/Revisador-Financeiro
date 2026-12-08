@@ -551,6 +551,7 @@
     const buscaDigitos = somenteDigitos($('fBusca') && $('fBusca').value || '');
     const processo = $('fProcesso') ? $('fProcesso').value : '';
     const situacao = $('fSituacao') ? $('fSituacao').value : '';
+    const responsavel = $('fResponsavel') ? $('fResponsavel').value : '';
     const periodo = $('fPeriodo') ? $('fPeriodo').value : '';
     const dataInicial = $('fDataInicial') ? $('fDataInicial').value : '';
     const dataFinal = $('fDataFinal') ? $('fDataFinal').value : '';
@@ -565,6 +566,7 @@
       }
       if (processo && c.processo !== processo) return false;
       if (situacao && c.situacao !== situacao) return false;
+      if (responsavel && c.responsavel !== responsavel) return false;
       if (dataInicial || dataFinal) {
         if (!dataValida(c.data)) return false;
         if (dataInicial && c.data < dataInicial) return false;
@@ -589,6 +591,14 @@
 
   function renderizarLista() {
     if (!$('corpoTabela')) return;
+    if ($('fResponsavel')) {
+      const responsavelAtual = $('fResponsavel').value;
+      const responsaveis = [...new Set(estado.clientes.map((cliente) => cliente.responsavel.trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      $('fResponsavel').innerHTML = '<option value="">Todos</option>' + responsaveis
+        .map((nome) => '<option value="' + esc(nome) + '">' + esc(nome) + '</option>').join('');
+      if (responsaveis.includes(responsavelAtual)) $('fResponsavel').value = responsavelAtual;
+    }
     const lista = clientesFiltrados().sort((a, b) => {
       const r = (a.data || '9999').localeCompare(b.data || '9999');
       return estado.ordemAsc ? r : -r;
@@ -1132,7 +1142,7 @@
     if ($('btnExportarCsv')) $('btnExportarCsv').addEventListener('click', exportarCsv);
     if ($('btnImprimirRelatorio')) $('btnImprimirRelatorio').addEventListener('click', () => window.print());
 
-    ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
+    ['fBusca', 'fProcesso', 'fSituacao', 'fResponsavel', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
       const el = $(id);
       if (!el) return;
       el.addEventListener('input', renderizarLista);
@@ -1141,7 +1151,7 @@
 
     if ($('btnLimparFiltros')) {
       $('btnLimparFiltros').addEventListener('click', () => {
-        ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
+        ['fBusca', 'fProcesso', 'fSituacao', 'fResponsavel', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
           if ($(id)) $(id).value = '';
         });
         renderizarLista();
