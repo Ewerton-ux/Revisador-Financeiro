@@ -593,6 +593,13 @@
       const r = (a.data || '9999').localeCompare(b.data || '9999');
       return estado.ordemAsc ? r : -r;
     });
+    const idsVisiveis = new Set(lista.map((cliente) => cliente.id));
+    estado.selecionados.forEach((id) => {
+      if (!idsVisiveis.has(id)) estado.selecionados.delete(id);
+    });
+    if ($('chkTodos')) {
+      $('chkTodos').checked = lista.length > 0 && lista.every((cliente) => estado.selecionados.has(cliente.id));
+    }
 
     if ($('contagem')) {
       $('contagem').textContent = '(' + lista.length + (lista.length === 1 ? ' cadastro)' : ' cadastros)');
