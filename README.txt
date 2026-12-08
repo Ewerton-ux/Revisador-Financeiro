@@ -95,6 +95,7 @@ para PostgreSQL gerenciado.
 =====================================================
 Indicadores: previstos para hoje, próximos 7 dias (de amanhã até
 7 dias à frente), atrasados e soma dos valores pendentes.
+Na listagem, o subtotal pendente acompanha os resultados visíveis após os filtros.
 Somente cadastros com situação Pendente entram nos indicadores e
 nos filtros de período (Hoje, Próximos 7 dias, Atrasados).
 

@@ -597,6 +597,11 @@
     if ($('contagem')) {
       $('contagem').textContent = '(' + lista.length + (lista.length === 1 ? ' cadastro)' : ' cadastros)');
     }
+    if ($('subtotalFiltrado')) {
+      const subtotalPendente = lista.reduce((total, cliente) =>
+        cliente.situacao === 'Pendente' ? total + (Number(cliente.valor) || 0) : total, 0);
+      $('subtotalFiltrado').textContent = 'Pendentes nesta seleção: ' + formatarMoeda(subtotalPendente);
+    }
 
     $('corpoTabela').innerHTML = lista.map((c) => {
       const d = dataValida(c.data) ? diasAte(c.data) : null;

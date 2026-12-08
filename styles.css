@@ -324,6 +324,14 @@ textarea { resize: vertical; }
   justify-content: space-between;
   margin-bottom: 12px;
 }
+.total-filtrado {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--lilas-claro);
+  color: var(--roxo);
+  font-size: .88rem;
+  font-weight: 700;
+}
 .contagem { font-weight: 400; color: var(--texto-suave); font-size: .9rem; }
 .tabela-area { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
