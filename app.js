@@ -652,6 +652,8 @@
         '<td><input type="checkbox" class="chk-linha" data-id="' + esc(c.id) + '"' + checked + ' aria-label="Selecionar ' + esc(c.nome) + '"></td>' +
         '<td data-label="Cliente"><strong>' + esc(c.nome) + '</strong>' +
           (contato ? '<span class="sub">' + contato + '</span>' : '') +
+          (c.telefone ? '<button type="button" class="btn btn-claro btn-pequeno" data-copiar="telefone" data-id="' + esc(c.id) + '">Copiar telefone</button>' : '') +
+          (c.cpf ? '<button type="button" class="btn btn-claro btn-pequeno" data-copiar="cpf" data-id="' + esc(c.id) + '">Copiar CPF</button>' : '') +
           (detalhes ? '<span class="sub">' + detalhes + '</span>' : '') + '</td>' +
         '<td data-label="Processo">' + esc(c.processo) + '</td>' +
         '<td data-label="Data prevista">' + formatarData(c.data) + '</td>' +
@@ -1085,6 +1087,19 @@
     setTimeout(() => el.remove(), 6000);
   }
 
+  async function copiarContato(id, tipo) {
+    const cliente = estado.clientes.find((item) => item.id === id);
+    const valor = cliente && cliente[tipo];
+    if (!valor) return;
+    try {
+      await navigator.clipboard.writeText(valor);
+      aviso((tipo === 'cpf' ? 'CPF' : 'Telefone') + ' copiado.');
+    } catch (erro) {
+      console.warn('Não foi possível acessar a área de transferência:', erro);
+      aviso('Não foi possível copiar. Verifique a permissão do navegador.');
+    }
+  }
+
   function formatarEValidarCpf() {
     const campo = $('cCpf');
     const msg = $('msgCpf');
@@ -1238,6 +1253,11 @@
       });
 
       $('corpoTabela').addEventListener('click', (e) => {
+        const botaoCopiar = e.target.closest('button[data-copiar]');
+        if (botaoCopiar) {
+          copiarContato(botaoCopiar.getAttribute('data-id'), botaoCopiar.getAttribute('data-copiar'));
+          return;
+        }
         const btn = e.target.closest('button[data-acao]');
         if (!btn) return;
         const id = btn.getAttribute('data-id');
