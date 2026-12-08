@@ -172,7 +172,17 @@
       <div class="lista-topo">
         <h2>Clientes <span id="contagem" class="contagem"></span></h2>
         <span id="subtotalFiltrado" class="total-filtrado">Pendentes nesta seleção: R$ 0,00</span>
-        <button type="button" id="btnOrdem" class="btn btn-claro">Data prevista: mais antiga primeiro</button>
+        <div class="controles-ordenacao">
+          <label class="campo">
+            <span>Ordenar por</span>
+            <select id="fOrdenacao">
+              <option value="data">Data prevista</option>
+              <option value="nome">Nome</option>
+              <option value="valor">Valor</option>
+            </select>
+          </label>
+          <button type="button" id="btnOrdem" class="btn btn-claro">Ordem crescente</button>
+        </div>
       </div>
 
       <div id="barraLote" class="barra-lote" hidden>

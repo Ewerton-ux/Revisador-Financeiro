@@ -324,6 +324,7 @@ textarea { resize: vertical; }
   justify-content: space-between;
   margin-bottom: 12px;
 }
+.controles-ordenacao { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .total-filtrado {
   padding: 6px 10px;
   border-radius: 8px;

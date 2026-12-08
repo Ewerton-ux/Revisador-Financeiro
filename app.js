@@ -40,6 +40,7 @@
     alertas: {},
     selecionados: new Set(),
     ordemAsc: true,
+    ordenarPor: 'data',
     editandoId: null,
     diaAtual: '',
     mesRelatorio: '',
@@ -609,8 +610,12 @@
       if (responsaveis.includes(responsavelAtual)) $('fResponsavel').value = responsavelAtual;
     }
     const lista = clientesFiltrados().sort((a, b) => {
-      const r = (a.data || '9999').localeCompare(b.data || '9999');
-      return estado.ordemAsc ? r : -r;
+      let resultado;
+      if (estado.ordenarPor === 'nome') resultado = a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' });
+      else if (estado.ordenarPor === 'valor') resultado = (Number(a.valor) || 0) - (Number(b.valor) || 0);
+      else resultado = (a.data || '9999').localeCompare(b.data || '9999');
+      if (resultado === 0) resultado = a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' });
+      return estado.ordemAsc ? resultado : -resultado;
     });
     const idsVisiveis = new Set(lista.map((cliente) => cliente.id));
     estado.selecionados.forEach((id) => {
@@ -1192,10 +1197,17 @@
       });
     }
 
+    if ($('fOrdenacao')) {
+      $('fOrdenacao').addEventListener('change', (evento) => {
+        estado.ordenarPor = ['data', 'nome', 'valor'].includes(evento.target.value) ? evento.target.value : 'data';
+        renderizarLista();
+      });
+    }
+
     if ($('btnOrdem')) {
       $('btnOrdem').addEventListener('click', () => {
         estado.ordemAsc = !estado.ordemAsc;
-        $('btnOrdem').textContent = 'Data prevista: ' + (estado.ordemAsc ? 'mais antiga primeiro' : 'mais recente primeiro');
+        $('btnOrdem').textContent = 'Ordem ' + (estado.ordemAsc ? 'crescente' : 'decrescente');
         renderizarLista();
       });
     }
