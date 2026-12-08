@@ -99,7 +99,7 @@ Na listagem, o subtotal pendente acompanha os resultados visíveis após os filt
 Somente cadastros com situação Pendente entram nos indicadores e
 nos filtros de período (Hoje, Próximos 7 dias, Atrasados).
 
-Pesquisa: nome, CPF, telefone ou responsável.
+Pesquisa: nome, CPF, telefone, responsável, tipo de processo ou observações.
 Filtros: tipo de processo, situação, responsável, período e intervalo inclusivo de
 datas previstas (data inicial, data final ou ambas). O CSV respeita os filtros.
 Ordenação: por data prevista (botão alterna a ordem).

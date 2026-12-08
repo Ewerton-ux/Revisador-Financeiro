@@ -558,7 +558,7 @@
 
     return estado.clientes.filter((c) => {
       if (busca) {
-        const texto = normalizarTexto(c.nome + ' ' + c.responsavel + ' ' + c.cpf + ' ' + c.telefone);
+        const texto = normalizarTexto(c.nome + ' ' + c.responsavel + ' ' + c.cpf + ' ' + c.telefone + ' ' + c.processo + ' ' + c.observacoes);
         const porTexto = texto.includes(busca);
         const porNumero = buscaDigitos.length > 0 &&
           (somenteDigitos(c.cpf).includes(buscaDigitos) || somenteDigitos(c.telefone).includes(buscaDigitos));
