@@ -259,6 +259,7 @@ textarea { resize: vertical; }
 }
 .cal-dia {
   min-height: 74px;
+  width: 100%;
   border: 1px solid var(--borda);
   border-radius: 8px;
   padding: 6px;
@@ -266,8 +267,13 @@ textarea { resize: vertical; }
   display: grid;
   align-content: start;
   gap: 4px;
+  font: inherit;
   font-size: .8rem;
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
 }
+.cal-dia:hover { border-color: var(--roxo); }
 .cal-dia.vazio { background: transparent; border-style: dashed; opacity: .5; }
 .cal-dia.tem-item { border-color: var(--roxo); background: var(--lilas-claro); }
 .cal-num { font-weight: 700; }

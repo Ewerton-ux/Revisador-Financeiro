@@ -104,6 +104,7 @@ Pesquisa: nome, CPF, telefone, responsável, tipo de processo ou observações.
 Filtros: tipo de processo, situação, responsável, período e intervalo inclusivo de
 datas previstas (data inicial, data final ou ambas). O CSV respeita os filtros.
 Ordenação: por data prevista (botão alterna a ordem).
+No calendário mensal, clique em um dia para filtrar a listagem por essa data.
 Ações: cadastrar, editar, marcar como recebido, cancelar pendente (com confirmação), excluir (com
 confirmação), adicionar categoria, exportar e importar backup.
 

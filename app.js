@@ -496,14 +496,14 @@
         const iso = ano + '-' + pad(m) + '-' + pad(dia);
         const itensDia = porDia[iso] || [];
         const somaDia = itensDia.reduce((acc, item) => acc + (item.situacao !== 'Cancelado' ? item.valor : 0), 0);
-        htmlCal += '<div class="cal-dia' + (itensDia.length ? ' tem-item' : '') + '">' +
+        htmlCal += '<button type="button" class="cal-dia' + (itensDia.length ? ' tem-item' : '') + '" data-data="' + iso + '" aria-label="Filtrar cadastros de ' + formatarData(iso) + '">' +
           '<span class="cal-num">' + dia + '</span>' +
           (itensDia.length
             ? '<span class="cal-badge" title="' + esc(itensDia.map((x) => x.nome).join(', ')) + '">' +
                 itensDia.length + ' · ' + esc(formatarMoeda(somaDia)) +
               '</span>'
             : '') +
-          '</div>';
+          '</button>';
       }
       $('calendarioGrid').innerHTML = htmlCal;
     }
@@ -1204,6 +1204,17 @@
       $('fMesRelatorio').addEventListener('change', (e) => {
         estado.mesRelatorio = e.target.value || mesAtualISO();
         renderizarRelatorioCalendarioEGrafico();
+      });
+    }
+    if ($('calendarioGrid')) {
+      $('calendarioGrid').addEventListener('click', (evento) => {
+        const botaoDia = evento.target.closest('button.cal-dia[data-data]');
+        if (!botaoDia) return;
+        if ($('fDataInicial')) $('fDataInicial').value = botaoDia.dataset.data;
+        if ($('fDataFinal')) $('fDataFinal').value = botaoDia.dataset.data;
+        if ($('fPeriodo')) $('fPeriodo').value = '';
+        renderizarLista();
+        if ($('lista')) $('lista').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
     if ($('btnExportarCsv')) $('btnExportarCsv').addEventListener('click', exportarCsv);
