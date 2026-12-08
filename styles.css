@@ -434,6 +434,8 @@ dialog {
 }
 dialog::backdrop { background: rgba(18, 13, 29, .65); }
 dialog form { padding: 20px; display: grid; gap: 13px; overflow-y: auto; max-height: calc(100vh - 28px); }
+.form-dialog { padding: 20px; display: grid; gap: 14px; }
+.form-dialog > form { padding: 0; overflow: visible; max-height: none; }
 .grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grade-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .dlg-botoes { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }

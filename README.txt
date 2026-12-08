@@ -113,8 +113,8 @@ confirmação), adicionar categoria, exportar e importar backup.
 - O sistema armazena dados pessoais e informações financeiras. Restrinja
   as contas a pessoas autorizadas, use HTTPS e senhas exclusivas.
 - Todos os usuários atuais compartilham os mesmos cadastros. Ainda não há
-  permissões por cadastro, por função ou por pessoa, nem exclusão de usuários
-  pela interface.
+  permissões por cadastro ou por pessoa. Administradores podem listar e criar
+  contas pela interface; a exclusão de contas ainda não está disponível.
 - O servidor grava um registro simples de auditoria das gravações, mas não
   mantém histórico completo de cada alteração por usuário.
 - Faça backup do banco SQLite de forma consistente. Para cópia manual,

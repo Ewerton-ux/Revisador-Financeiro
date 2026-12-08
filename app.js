@@ -45,7 +45,8 @@
     diaAtual: '',
     mesRelatorio: '',
     revisaoRemota: 0,
-    atualizadoEm: ''
+    atualizadoEm: '',
+    usuarioRole: ''
   };
 
   const propriedadesRemotas = {
@@ -1151,6 +1152,7 @@
           });
           document.body.classList.add('autenticado');
           if ($('usuarioAtual')) $('usuarioAtual').textContent = resultado.user.email;
+          definirPerfilUsuario(resultado.user.role);
           $('loginSenha').value = '';
           await iniciarAplicacao();
         } catch (e) {
@@ -1168,6 +1170,21 @@
         window.location.reload();
       });
     }
+
+    if ($('btnGerenciarUsuarios')) {
+      $('btnGerenciarUsuarios').addEventListener('click', async () => {
+        if (estado.usuarioRole !== 'admin') return;
+        if ($('erroUsuarios')) $('erroUsuarios').hidden = true;
+        if ($('dlgUsuarios') && typeof $('dlgUsuarios').showModal === 'function') $('dlgUsuarios').showModal();
+        await carregarUsuarios();
+      });
+    }
+    if ($('btnFecharUsuarios')) {
+      $('btnFecharUsuarios').addEventListener('click', () => {
+        if ($('dlgUsuarios')) $('dlgUsuarios').close();
+      });
+    }
+    if ($('formCriarUsuario')) $('formCriarUsuario').addEventListener('submit', criarUsuario);
 
     if ($('btnTema')) {
       $('btnTema').addEventListener('click', () => {
@@ -1375,6 +1392,7 @@
       const sessao = await requisicaoApi('/api/auth/me');
       document.body.classList.add('autenticado');
       if ($('usuarioAtual')) $('usuarioAtual').textContent = sessao.user.email;
+      definirPerfilUsuario(sessao.user.role);
       await iniciarAplicacao();
     } catch (e) {
       if (e.status !== 401) {
@@ -1382,6 +1400,55 @@
         const erro = $('erroLogin');
         if (erro) { erro.textContent = e.message; erro.hidden = false; }
       }
+    }
+  }
+
+  function definirPerfilUsuario(perfil) {
+    estado.usuarioRole = perfil === 'admin' ? 'admin' : 'user';
+    if ($('btnGerenciarUsuarios')) $('btnGerenciarUsuarios').hidden = estado.usuarioRole !== 'admin';
+  }
+
+  async function carregarUsuarios() {
+    try {
+      const usuarios = await requisicaoApi('/api/users');
+      if (!$('listaUsuarios')) return;
+      $('listaUsuarios').innerHTML = usuarios.map((usuario) =>
+        '<li><strong>' + esc(usuario.email) + '</strong> — ' +
+        (usuario.role === 'admin' ? 'Administrador' : 'Usuário') +
+        ' — criado em ' + esc(new Date(usuario.createdAt).toLocaleDateString('pt-BR')) + '</li>'
+      ).join('') || '<li>Nenhuma conta encontrada.</li>';
+    } catch (erro) {
+      if ($('erroUsuarios')) {
+        $('erroUsuarios').textContent = erro.message;
+        $('erroUsuarios').hidden = false;
+      }
+    }
+  }
+
+  async function criarUsuario(evento) {
+    evento.preventDefault();
+    if (estado.usuarioRole !== 'admin') return;
+    const botao = $('btnCriarUsuario');
+    const erro = $('erroUsuarios');
+    if (erro) erro.hidden = true;
+    if (botao) botao.disabled = true;
+    try {
+      await requisicaoApi('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: $('novoUsuarioEmail').value,
+          password: $('novoUsuarioSenha').value,
+          role: $('novoUsuarioPerfil').value
+        })
+      });
+      $('formCriarUsuario').reset();
+      await carregarUsuarios();
+      aviso('Conta criada com sucesso.');
+    } catch (e) {
+      if (erro) { erro.textContent = e.message; erro.hidden = false; }
+    } finally {
+      if (botao) botao.disabled = false;
     }
   }
 

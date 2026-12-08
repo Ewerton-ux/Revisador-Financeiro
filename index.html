@@ -37,6 +37,7 @@
     <div class="topo-acoes">
       <span id="usuarioAtual" class="usuario-atual"></span>
       <button type="button" id="btnTema" class="btn btn-claro">Modo escuro</button>
+      <button type="button" id="btnGerenciarUsuarios" class="btn btn-claro" hidden>Usuários</button>
       <button type="button" id="btnSair" class="btn btn-claro">Sair</button>
       <button type="button" id="btnNotificacoes" class="btn btn-claro" hidden>Ativar notificações</button>
       <button type="button" id="btnNovoCliente" class="btn btn-primario">Cadastrar cliente</button>
@@ -365,6 +366,37 @@
         <button type="submit" class="btn btn-primario">Adicionar categoria</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- ================= JANELA: USUÁRIOS (ADMIN) ================= -->
+  <dialog id="dlgUsuarios">
+    <div class="form-dialog">
+      <h2>Contas da equipe</h2>
+      <ul id="listaUsuarios" class="lista-mini" aria-live="polite"></ul>
+      <form id="formCriarUsuario" novalidate>
+        <h3>Criar conta</h3>
+        <label class="campo">
+          <span>E-mail</span>
+          <input type="email" id="novoUsuarioEmail" required maxlength="254" autocomplete="off">
+        </label>
+        <label class="campo">
+          <span>Senha (mínimo 12 caracteres)</span>
+          <input type="password" id="novoUsuarioSenha" required minlength="12" maxlength="200" autocomplete="new-password">
+        </label>
+        <label class="campo">
+          <span>Perfil</span>
+          <select id="novoUsuarioPerfil">
+            <option value="user">Usuário</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+        <p id="erroUsuarios" class="erro" role="alert" hidden></p>
+        <div class="dlg-botoes">
+          <button type="button" id="btnFecharUsuarios" class="btn btn-claro">Fechar</button>
+          <button type="submit" id="btnCriarUsuario" class="btn btn-primario">Criar conta</button>
+        </div>
+      </form>
+    </div>
   </dialog>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
