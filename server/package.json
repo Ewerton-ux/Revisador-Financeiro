@@ -1,0 +1,21 @@
+{
+  "name": "revive-financeiro-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API privada e banco compartilhado do Revive Financeiro",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "create-user": "node create-user.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.0.1",
+    "helmet": "^8.1.0",
+    "sql.js": "^1.13.0"
+  }
+}

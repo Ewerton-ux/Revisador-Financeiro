@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revive Assessoria | Controle Financeiro</title>
+  <link rel="icon" type="image/png" href="revive-logo-color.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <section id="loginView" class="login-view" aria-labelledby="loginTitulo">
+    <form id="formLogin" class="login-card">
+      <img src="revive-logo-color.png" alt="Revive Assessoria" class="login-logo">
+      <h1 id="loginTitulo">Controle financeiro</h1>
+      <p>Acesse a área compartilhada da equipe.</p>
+      <label class="campo">
+        <span>E-mail</span>
+        <input type="email" id="loginEmail" autocomplete="username" required maxlength="254">
+      </label>
+      <label class="campo">
+        <span>Senha</span>
+        <input type="password" id="loginSenha" autocomplete="current-password" required maxlength="200">
+      </label>
+      <p id="erroLogin" class="erro" role="alert" hidden></p>
+      <button type="submit" id="btnEntrar" class="btn btn-primario">Entrar</button>
+      <small>Use a conta fornecida pelo administrador do sistema.</small>
+    </form>
+  </section>
+
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="topo">
+  <div class="topo-marca">
+    <img src="revive-logo-color.png" alt="Logo Revive Assessoria" class="logo-titulo">
+    <span class="titulo-sistema">Revive Assessoria | Controle Financeiro</span>
+  </div>
+</header>
+
+    </div>
+    <div class="topo-acoes">
+      <span id="usuarioAtual" class="usuario-atual"></span>
+      <button type="button" id="btnTema" class="btn btn-claro">Modo escuro</button>
+      <button type="button" id="btnSair" class="btn btn-claro">Sair</button>
+      <button type="button" id="btnNotificacoes" class="btn btn-claro" hidden>Ativar notificações</button>
+      <button type="button" id="btnNovoCliente" class="btn btn-primario">Cadastrar cliente</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+
+    <!-- ================= AVISOS DE LEMBRETE ================= -->
+    <section id="painelAvisos" class="avisos" aria-live="polite" hidden>
+      <h2>Lembretes de hoje</h2>
+      <ul id="listaAvisos"></ul>
+    </section>
+
+    <!-- ================= INDICADORES ================= -->
+    <section class="indicadores" aria-label="Indicadores">
+      <div class="indicador">
+        <span class="indicador-rotulo">Previstos para hoje</span>
+        <strong id="kpiHoje">0</strong>
+      </div>
+      <div class="indicador">
+        <span class="indicador-rotulo">Próximos 7 dias</span>
+        <strong id="kpiProximos">0</strong>
+      </div>
+      <div class="indicador indicador-alerta">
+        <span class="indicador-rotulo">Atrasados</span>
+        <strong id="kpiAtrasados">0</strong>
+      </div>
+      <div class="indicador indicador-destaque">
+        <span class="indicador-rotulo">Total pendente</span>
+        <strong id="kpiTotal">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <!-- ================= RELATÓRIO MENSAL, CSV E PDF ================= -->
+    <section class="painel-secao" aria-label="Relatório mensal e exportação">
+      <div class="secao-topo">
+        <h2>Relatório mensal e exportação</h2>
+        <div class="linha-botoes">
+          <label class="campo" style="display:flex;align-items:center;gap:6px;">
+            <span>Mês:</span>
+            <input type="month" id="fMesRelatorio" style="width:auto;">
+          </label>
+          <button type="button" id="btnExportarCsv" class="btn btn-claro">Exportar CSV</button>
+          <button type="button" id="btnImprimirRelatorio" class="btn btn-claro">Imprimir / PDF</button>
+        </div>
+      </div>
+      <div class="resumo-mensal">
+        <div class="mini-card">
+          <span>Previsto no mês</span>
+          <strong id="relPrevisto">R$ 0,00</strong>
+        </div>
+        <div class="mini-card">
+          <span>Recebido no mês</span>
+          <strong id="relRecebido">R$ 0,00</strong>
+        </div>
+        <div class="mini-card">
+          <span>Atrasado no mês</span>
+          <strong id="relAtrasado">R$ 0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CALENDÁRIO E GRÁFICO SIMPLES ================= -->
+    <section class="grade-2-colunas">
+      <div class="painel-secao">
+        <div class="secao-topo">
+          <h2>Calendário do mês</h2>
+          <span id="calTituloMes" class="contagem"></span>
+        </div>
+        <div id="calendarioGrid" class="calendario-grid"></div>
+      </div>
+
+      <div class="painel-secao">
+        <div class="secao-topo">
+          <h2>Resumo visual (mês selecionado)</h2>
+        </div>
+        <div id="graficoResumo" class="grafico-linhas"></div>
+      </div>
+    </section>
+
+    <!-- ================= PESQUISA E FILTROS ================= -->
+    <section class="filtros" aria-label="Pesquisa e filtros">
+      <label class="campo campo-busca">
+        <span>Pesquisar</span>
+        <input type="search" id="fBusca" placeholder="Nome, CPF, telefone ou responsável">
+      </label>
+      <label class="campo">
+        <span>Tipo de processo</span>
+        <select id="fProcesso"></select>
+      </label>
+      <label class="campo">
+        <span>Situação</span>
+        <select id="fSituacao">
+          <option value="">Todas</option>
+          <option>Pendente</option>
+          <option>Recebido</option>
+          <option>Cancelado</option>
+        </select>
+      </label>
+      <label class="campo">
+        <span>Período</span>
+        <select id="fPeriodo">
+          <option value="">Todos</option>
+          <option value="hoje">Hoje</option>
+          <option value="proximos">Próximos 7 dias</option>
+          <option value="atrasados">Atrasados</option>
+        </select>
+      </label>
+      <button type="button" id="btnLimparFiltros" class="btn btn-claro">Limpar filtros</button>
+    </section>
+
+    <!-- ================= LISTAGEM ================= -->
+    <section class="lista" aria-label="Clientes">
+      <div class="lista-topo">
+        <h2>Clientes <span id="contagem" class="contagem"></span></h2>
+        <button type="button" id="btnOrdem" class="btn btn-claro">Data prevista: mais antiga primeiro</button>
+      </div>
+
+      <div id="barraLote" class="barra-lote" hidden>
+        <span id="textoSelecionados"><strong>0</strong> selecionado(s)</span>
+        <div class="linha-botoes">
+          <button type="button" id="btnReceberSelecionados" class="btn btn-primario btn-pequeno">Marcar selecionados como recebido</button>
+          <button type="button" id="btnLimparSelecao" class="btn btn-claro btn-pequeno">Limpar seleção</button>
+        </div>
+      </div>
+
+      <div class="tabela-area">
+        <table id="tabela">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chkTodos" aria-label="Selecionar todos visíveis"></th>
+              <th>Cliente</th>
+              <th>Processo</th>
+              <th>Data prevista</th>
+              <th class="num">Valor</th>
+              <th>Situação</th>
+              <th>Lembretes</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabela"></tbody>
+        </table>
+      </div>
+      <p id="vazio" class="vazio" hidden></p>
+    </section>
+
+    <!-- ================= LIXEIRA ================= -->
+    <section class="painel-secao" aria-label="Lixeira">
+      <div class="secao-topo">
+        <h2>Lixeira <span id="contagemLixeira" class="contagem">(0)</span></h2>
+        <button type="button" id="btnLimparLixeira" class="btn btn-perigo btn-pequeno">Esvaziar lixeira</button>
+      </div>
+      <div id="listaLixeira"></div>
+    </section>
+
+    <!-- ================= CATEGORIAS E BACKUP ================= -->
+    <section class="rodape-acoes">
+      <div class="bloco">
+        <h2>Categorias de processo</h2>
+        <p>Adicione tipos novos sem editar o código.</p>
+        <button type="button" id="btnNovaCategoria" class="btn btn-claro">Adicionar categoria</button>
+      </div>
+      <div class="bloco">
+        <h2>Backup dos dados</h2>
+        <p>Os dados ficam no banco compartilhado da equipe. Exporte um backup com frequência.</p>
+        <div class="linha-botoes">
+          <button type="button" id="btnExportar" class="btn btn-primario">Exportar backup (JSON)</button>
+          <button type="button" id="btnImportar" class="btn btn-claro">Importar backup</button>
+          <input type="file" id="arquivoImportar" accept=".json,application/json" hidden>
+        </div>
+        <p id="infoBackup" class="info-backup"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    Dados compartilhados no servidor da organização. Os alertas do navegador funcionam enquanto esta página estiver aberta.
+  </footer>
+
+  <!-- ================= JANELA: CADASTRO / EDIÇÃO ================= -->
+  <dialog id="dlgCliente">
+    <form id="formCliente" novalidate>
+      <h2 id="tituloCliente">Cadastrar cliente</h2>
+
+      <label class="campo">
+        <span>Nome do cliente *</span>
+        <input type="text" id="cNome" required maxlength="120" autocomplete="off">
+      </label>
+
+      <div class="grade-2">
+        <label class="campo">
+          <span>CPF (opcional)</span>
+          <input type="text" id="cCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+          <span id="msgCpf" class="sub"></span>
+        </label>
+        <label class="campo">
+          <span>Telefone / WhatsApp</span>
+          <input type="tel" id="cTelefone" maxlength="20" placeholder="(85) 90000-0000" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="grade-2">
+        <label class="campo">
+          <span>Tipo de processo *</span>
+          <select id="cProcesso" required></select>
+        </label>
+        <label class="campo">
+          <span>Data prevista do pagamento *</span>
+          <input type="date" id="cData" required>
+        </label>
+      </div>
+
+      <div class="grade-2">
+        <label class="campo">
+          <span>Valor previsto (R$)</span>
+          <input type="number" id="cValor" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+        </label>
+        <label class="campo">
+          <span>Responsável pelo acompanhamento</span>
+          <input type="text" id="cResponsavel" maxlength="80" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Situação</span>
+        <select id="cSituacao">
+          <option>Pendente</option>
+          <option>Recebido</option>
+          <option>Cancelado</option>
+        </select>
+      </label>
+
+      <label class="campo">
+        <span>Observações</span>
+        <textarea id="cObs" rows="2" maxlength="1000"></textarea>
+      </label>
+
+      <!-- Reagendamento / Contato -->
+      <div class="sub-bloco">
+        <h3>Reagendamento / Registro de contato</h3>
+        <label class="campo">
+          <span>Motivo do reagendamento ou registro de contato</span>
+          <input type="text" id="cMotivoContato" maxlength="240" placeholder="Ex.: Cliente pediu para adiar para dia 10 / Liguei e confirmei">
+        </label>
+      </div>
+
+      <!-- Gerar parcelas ao criar novo cadastro -->
+      <div id="blocoParcelas" class="sub-bloco">
+        <h3>Gerar parcelas (opcional ao cadastrar)</h3>
+        <div class="grade-3">
+          <label class="campo">
+            <span>Qtd. parcelas</span>
+            <input type="number" id="cQtdParcelas" min="1" max="60" value="1">
+          </label>
+          <label class="campo">
+            <span>Intervalo (dias)</span>
+            <input type="number" id="cIntervaloDias" min="1" max="365" value="30">
+          </label>
+          <label class="campo">
+            <span>Dividir valor?</span>
+            <select id="cDividirValor">
+              <option value="nao">Repetir valor em cada</option>
+              <option value="sim">Dividir valor total</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Histórico do cadastro (visível ao editar) -->
+      <div id="blocoHistorico" class="sub-bloco" hidden>
+        <h3>Histórico de alterações e contatos</h3>
+        <ul id="listaHistoricoCadastro" class="lista-mini"></ul>
+      </div>
+
+      <p id="erroCliente" class="erro" role="alert" hidden></p>
+
+      <div class="dlg-botoes">
+        <button type="button" id="btnCancelarCliente" class="btn btn-claro">Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar cadastro</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ================= JANELA: NOVA CATEGORIA ================= -->
+  <dialog id="dlgCategoria">
+    <form id="formCategoria" novalidate>
+      <h2>Adicionar categoria</h2>
+      <label class="campo">
+        <span>Nome da categoria</span>
+        <input type="text" id="catNome" maxlength="60" autocomplete="off">
+      </label>
+      <p id="erroCategoria" class="erro" role="alert" hidden></p>
+      <div class="dlg-botoes">
+        <button type="button" id="btnCancelarCategoria" class="btn btn-claro">Cancelar</button>
+        <button type="submit" class="btn btn-primario">Adicionar categoria</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
