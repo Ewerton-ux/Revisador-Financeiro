@@ -44,7 +44,8 @@
     editandoId: null,
     diaAtual: '',
     mesRelatorio: '',
-    revisaoRemota: 0
+    revisaoRemota: 0,
+    atualizadoEm: ''
   };
 
   const propriedadesRemotas = {
@@ -257,7 +258,7 @@
     };
   }
 
-  function aplicarEstadoRemoto(dados, revisao) {
+  function aplicarEstadoRemoto(dados, revisao, atualizadoEm) {
     dadosRemotos = {
       clientes: Array.isArray(dados.clientes) ? dados.clientes : [],
       lixeira: Array.isArray(dados.lixeira) ? dados.lixeira : [],
@@ -265,11 +266,13 @@
       alertas: dados.alertas && typeof dados.alertas === 'object' && !Array.isArray(dados.alertas) ? dados.alertas : {}
     };
     estado.revisaoRemota = revisao;
+    estado.atualizadoEm = atualizadoEm || '';
     estado.clientes = dadosRemotos.clientes.map(normalizarCliente);
     estado.lixeira = dadosRemotos.lixeira.map(normalizarCliente);
     estado.categorias = dadosRemotos.categorias.map(String);
     estado.alertas = dadosRemotos.alertas;
     estado.clientes.forEach((c) => garantirCategoria(c.processo));
+    renderizarStatusSincronizacao();
   }
 
   async function enviarEstadoRemoto() {
@@ -281,9 +284,11 @@
         body: JSON.stringify({ revision: estado.revisaoRemota, state: payload })
       });
       estado.revisaoRemota = resultado.revision;
+      estado.atualizadoEm = resultado.updatedAt || estado.atualizadoEm;
+      renderizarStatusSincronizacao();
     } catch (erro) {
       if (erro.status === 409 && erro.dados && erro.dados.current) {
-        aplicarEstadoRemoto(erro.dados.current.state, erro.dados.current.revision);
+        aplicarEstadoRemoto(erro.dados.current.state, erro.dados.current.revision, erro.dados.current.updatedAt);
         preencherCategorias();
         atualizarTudo();
         aviso('Outra pessoa salvou alterações. Os dados foram atualizados; confira antes de tentar novamente.');
@@ -307,12 +312,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ revision: remoto.revision, state: locais })
         });
-        aplicarEstadoRemoto(migrado.state, migrado.revision);
+        aplicarEstadoRemoto(migrado.state, migrado.revision, migrado.updatedAt);
         aviso('Os cadastros locais deste navegador foram enviados ao banco compartilhado.');
         return;
       }
     }
-    aplicarEstadoRemoto(remoto.state, remoto.revision);
+    aplicarEstadoRemoto(remoto.state, remoto.revision, remoto.updatedAt);
   }
 
   async function sincronizarSeAtualizado() {
@@ -320,7 +325,7 @@
       const remoto = await requisicaoApi('/api/state');
       if (remoto.revision <= estado.revisaoRemota) return;
       if (document.querySelector('dialog[open]')) return;
-      aplicarEstadoRemoto(remoto.state, remoto.revision);
+      aplicarEstadoRemoto(remoto.state, remoto.revision, remoto.updatedAt);
       preencherCategorias();
       atualizarTudo();
       aviso('Dados atualizados com alterações feitas em outro aparelho.');
@@ -1074,6 +1079,15 @@
       d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     el.className = 'info-backup' + (dias >= DIAS_ALERTA_BACKUP ? ' alerta' : '');
     if (dias >= DIAS_ALERTA_BACKUP) el.textContent += ' — faça um novo backup.';
+  }
+
+  function renderizarStatusSincronizacao() {
+    const elemento = $('statusSincronizacao');
+    if (!elemento) return;
+    const data = new Date(estado.atualizadoEm);
+    elemento.textContent = Number.isNaN(data.getTime())
+      ? 'Horário da última atualização indisponível.'
+      : 'Última atualização dos dados: ' + data.toLocaleString('pt-BR');
   }
 
   /* ---------- 14. MENSAGENS RÁPIDAS E CPF ---------- */
