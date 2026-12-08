@@ -646,6 +646,7 @@
         '<td data-label="Lembretes">' + htmlLembretes(c) + '</td>' +
         '<td data-label="Ações"><div class="acoes">' +
           (pendente ? '<button type="button" class="btn btn-claro btn-pequeno" data-acao="receber" data-id="' + esc(c.id) + '">Recebido</button>' : '') +
+          (pendente ? '<button type="button" class="btn btn-perigo btn-pequeno" data-acao="cancelar" data-id="' + esc(c.id) + '">Cancelar</button>' : '') +
           '<button type="button" class="btn btn-claro btn-pequeno" data-acao="editar" data-id="' + esc(c.id) + '">Editar / Hist.</button>' +
           '<button type="button" class="btn btn-claro btn-pequeno" data-acao="duplicar" data-id="' + esc(c.id) + '">Duplicar</button>' +
           (waUrl ? '<a class="btn btn-whatsapp btn-pequeno" href="' + esc(waUrl) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
@@ -889,6 +890,18 @@
     salvarClientes();
     atualizarTudo();
     aviso('Pagamento de ' + c.nome + ' marcado como recebido.');
+  }
+
+  function cancelarCadastro(id) {
+    const cliente = estado.clientes.find((item) => item.id === id);
+    if (!cliente || cliente.situacao !== 'Pendente') return;
+    if (!confirm('Cancelar o cadastro de ' + cliente.nome + '?')) return;
+    cliente.situacao = 'Cancelado';
+    registrarHistorico(cliente, 'Cadastro cancelado', cliente.responsavel);
+    estado.selecionados.delete(id);
+    salvarClientes();
+    atualizarTudo();
+    aviso('Cadastro de ' + cliente.nome + ' cancelado.');
   }
 
   function marcarSelecionadosRecebidos() {
@@ -1198,6 +1211,7 @@
         const acao = btn.getAttribute('data-acao');
         if (acao === 'editar') abrirFormulario(id);
         else if (acao === 'receber') marcarRecebido(id);
+        else if (acao === 'cancelar') cancelarCadastro(id);
         else if (acao === 'duplicar') duplicarCliente(id);
         else if (acao === 'excluir') excluirCliente(id);
       });

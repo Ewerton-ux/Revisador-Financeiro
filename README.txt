@@ -103,7 +103,7 @@ Pesquisa: nome, CPF, telefone, responsável, tipo de processo ou observações.
 Filtros: tipo de processo, situação, responsável, período e intervalo inclusivo de
 datas previstas (data inicial, data final ou ambas). O CSV respeita os filtros.
 Ordenação: por data prevista (botão alterna a ordem).
-Ações: cadastrar, editar, marcar como recebido, excluir (com
+Ações: cadastrar, editar, marcar como recebido, cancelar pendente (com confirmação), excluir (com
 confirmação), adicionar categoria, exportar e importar backup.
 
 8. SEGURANÇA, PRIVACIDADE E LIMITAÇÕES
