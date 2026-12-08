@@ -810,10 +810,14 @@
       const qtdParcelas = Math.max(1, Math.min(60, parseInt($('cQtdParcelas') && $('cQtdParcelas').value, 10) || 1));
       const intervalo = Math.max(1, Math.min(365, parseInt($('cIntervaloDias') && $('cIntervaloDias').value, 10) || 30));
       const dividir = $('cDividirValor') && $('cDividirValor').value === 'sim';
+      const centavosPorParcela = dividir ? Math.floor(Math.round(valor * 100) / qtdParcelas) : 0;
+      const parcelasComCentavoExtra = dividir ? Math.round(valor * 100) % qtdParcelas : 0;
 
       for (let p = 0; p < qtdParcelas; p++) {
         const dataParcela = adicionarDiasISO(data, p * intervalo);
-        const valorParcela = dividir ? Number((valor / qtdParcelas).toFixed(2)) : valor;
+        const valorParcela = dividir
+          ? (centavosPorParcela + (p < parcelasComCentavoExtra ? 1 : 0)) / 100
+          : valor;
         const sufixo = qtdParcelas > 1 ? ' (Parcela ' + (p + 1) + '/' + qtdParcelas + ')' : '';
         const novo = normalizarCliente(Object.assign({}, baseDados, {
           nome: nome + sufixo,
