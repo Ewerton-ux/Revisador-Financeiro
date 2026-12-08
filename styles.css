@@ -461,6 +461,14 @@ dialog form { padding: 20px; display: grid; gap: 13px; overflow-y: auto; max-hei
   }
   body { background: #fff; color: #000; }
   .indicador, .lista, .painel-secao { border-color: #ccc; box-shadow: none; }
+  body.imprimir-relatorio-mensal > * { display: none !important; }
+  body.imprimir-relatorio-mensal > main.conteudo {
+    display: block !important;
+    max-width: none;
+    padding: 0;
+  }
+  body.imprimir-relatorio-mensal .conteudo > :not(#painelRelatorioMensal) { display: none !important; }
+  body.imprimir-relatorio-mensal #painelRelatorioMensal { border: 0; padding: 0; }
 }
 
 /* ---------- Responsivo ---------- */

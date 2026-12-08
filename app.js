@@ -450,6 +450,7 @@
     const mes = mesValido(estado.mesRelatorio) ? estado.mesRelatorio : mesAtualISO();
     estado.mesRelatorio = mes;
     if ($('fMesRelatorio')) $('fMesRelatorio').value = mes;
+    if ($('mesRelatorioTitulo')) $('mesRelatorioTitulo').textContent = '— ' + mes.slice(5, 7) + '/' + mes.slice(0, 4);
 
     let previsto = 0, recebido = 0, atrasado = 0, cancelado = 0;
     const porDia = {};
@@ -546,6 +547,11 @@
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     aviso('CSV exportado.');
+  }
+
+  function imprimirRelatorioMensal() {
+    document.body.classList.add('imprimir-relatorio-mensal');
+    window.print();
   }
 
   /* ---------- 10. LISTAGEM, SELEÇÃO EM LOTE E FILTROS ---------- */
@@ -1156,7 +1162,8 @@
       });
     }
     if ($('btnExportarCsv')) $('btnExportarCsv').addEventListener('click', exportarCsv);
-    if ($('btnImprimirRelatorio')) $('btnImprimirRelatorio').addEventListener('click', () => window.print());
+    if ($('btnImprimirRelatorio')) $('btnImprimirRelatorio').addEventListener('click', imprimirRelatorioMensal);
+    window.addEventListener('afterprint', () => document.body.classList.remove('imprimir-relatorio-mensal'));
 
     ['fBusca', 'fProcesso', 'fSituacao', 'fResponsavel', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
       const el = $(id);
