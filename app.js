@@ -957,6 +957,8 @@
   }
 
   function apagarDefinitivoLixeira(id) {
+    const item = estado.lixeira.find((cliente) => cliente.id === id);
+    if (!item || !confirm('Apagar permanentemente o cadastro de ' + item.nome + '?')) return;
     estado.lixeira = estado.lixeira.filter((x) => x.id !== id);
     salvarLixeira();
     renderizarLixeira();
