@@ -99,7 +99,8 @@ Somente cadastros com situação Pendente entram nos indicadores e
 nos filtros de período (Hoje, Próximos 7 dias, Atrasados).
 
 Pesquisa: nome, CPF, telefone ou responsável.
-Filtros: tipo de processo, situação e período.
+Filtros: tipo de processo, situação, período e intervalo inclusivo de
+datas previstas (data inicial, data final ou ambas). O CSV respeita os filtros.
 Ordenação: por data prevista (botão alterna a ordem).
 Ações: cadastrar, editar, marcar como recebido, excluir (com
 confirmação), adicionar categoria, exportar e importar backup.

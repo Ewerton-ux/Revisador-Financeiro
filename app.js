@@ -552,6 +552,8 @@
     const processo = $('fProcesso') ? $('fProcesso').value : '';
     const situacao = $('fSituacao') ? $('fSituacao').value : '';
     const periodo = $('fPeriodo') ? $('fPeriodo').value : '';
+    const dataInicial = $('fDataInicial') ? $('fDataInicial').value : '';
+    const dataFinal = $('fDataFinal') ? $('fDataFinal').value : '';
 
     return estado.clientes.filter((c) => {
       if (busca) {
@@ -563,6 +565,11 @@
       }
       if (processo && c.processo !== processo) return false;
       if (situacao && c.situacao !== situacao) return false;
+      if (dataInicial || dataFinal) {
+        if (!dataValida(c.data)) return false;
+        if (dataInicial && c.data < dataInicial) return false;
+        if (dataFinal && c.data > dataFinal) return false;
+      }
       if (periodo) {
         if (c.situacao !== 'Pendente' || !dataValida(c.data)) return false;
         const d = diasAte(c.data);
@@ -1109,7 +1116,7 @@
     if ($('btnExportarCsv')) $('btnExportarCsv').addEventListener('click', exportarCsv);
     if ($('btnImprimirRelatorio')) $('btnImprimirRelatorio').addEventListener('click', () => window.print());
 
-    ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo'].forEach((id) => {
+    ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
       const el = $(id);
       if (!el) return;
       el.addEventListener('input', renderizarLista);
@@ -1118,7 +1125,7 @@
 
     if ($('btnLimparFiltros')) {
       $('btnLimparFiltros').addEventListener('click', () => {
-        ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo'].forEach((id) => {
+        ['fBusca', 'fProcesso', 'fSituacao', 'fPeriodo', 'fDataInicial', 'fDataFinal'].forEach((id) => {
           if ($(id)) $(id).value = '';
         });
         renderizarLista();
