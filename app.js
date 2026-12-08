@@ -1014,17 +1014,26 @@
         aviso('Arquivo inválido: não parece um backup deste sistema.');
         return;
       }
-      const novos = dados.clientes.map(normalizarCliente).filter((c) => c.nome && c.data);
+      const clientesOriginais = dados.clientes;
+      const novos = clientesOriginais.map(normalizarCliente).filter((cliente) => cliente.nome && dataValida(cliente.data));
+      const lixeiraOriginal = Array.isArray(dados.lixeira) ? dados.lixeira : [];
+      const novaLixeira = lixeiraOriginal.map(normalizarCliente).filter((cliente) => cliente.nome && dataValida(cliente.data));
+      const rejeitados = (clientesOriginais.length - novos.length) + (lixeiraOriginal.length - novaLixeira.length);
+      if (clientesOriginais.length > 0 && novos.length === 0) {
+        aviso('Importação interrompida: nenhum cadastro válido foi encontrado; os dados atuais foram mantidos.');
+        return;
+      }
       const ok = confirm(
         'Importar este backup vai SUBSTITUIR os dados atuais.\n\n' +
         'Atuais: ' + estado.clientes.length + ' cadastro(s)\n' +
-        'No arquivo: ' + novos.length + ' cadastro(s)\n\n' +
+        'Válidos no arquivo: ' + novos.length + ' cadastro(s) e ' + novaLixeira.length + ' item(ns) na lixeira\n' +
+        'Inválidos que serão ignorados: ' + rejeitados + '\n\n' +
         'Recomendamos exportar um backup antes. Deseja continuar?'
       );
       if (!ok) { aviso('Importação cancelada. Nada foi alterado.'); return; }
 
       estado.clientes = novos;
-      estado.lixeira = Array.isArray(dados.lixeira) ? dados.lixeira.map(normalizarCliente) : [];
+      estado.lixeira = novaLixeira;
       estado.categorias = (Array.isArray(dados.categorias) && dados.categorias.length)
         ? dados.categorias.map(String) : CATEGORIAS_INICIAIS.slice();
       estado.clientes.forEach((c) => garantirCategoria(c.processo));
