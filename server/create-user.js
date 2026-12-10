@@ -13,7 +13,7 @@ async function main() {
   const prompt = readline.createInterface({ input: stdin, output: stdout });
   const password = await prompt.question('Senha (mínimo 12 caracteres): ');
   prompt.close();
-  addUser(email, password, role);
+  await addUser(email, password, role);
   console.log(`Conta ${role} criada para ${email}.`);
 }
 

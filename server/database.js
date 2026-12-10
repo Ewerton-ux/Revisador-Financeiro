@@ -3,7 +3,9 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { promisify } = require('node:util');
 const initSqlJs = require('sql.js');
+const scrypt = promisify(crypto.scrypt);
 
 const dbPath = path.resolve(__dirname, process.env.DB_PATH || './data/revive.sqlite');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -109,14 +111,25 @@ const ready = initSqlJs({
   persist();
 });
 
-function addUser(email, password, role = 'user') {
+async function addUser(email, password, role = 'user') {
   const normalizedEmail = String(email || '').trim().toLowerCase();
-  if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) throw new Error('E-mail inválido.');
+  if (normalizedEmail.length > 254 || !/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+    const error = new Error('E-mail inválido.');
+    error.code = 'INVALID_USER_INPUT';
+    throw error;
+  }
   if (typeof password !== 'string' || password.length < 12 || password.length > 200) {
-    throw new Error('A senha deve ter entre 12 e 200 caracteres.');
+    const error = new Error('A senha deve ter entre 12 e 200 caracteres.');
+    error.code = 'INVALID_USER_INPUT';
+    throw error;
+  }
+  if (!['admin', 'user'].includes(role)) {
+    const error = new Error('Perfil inválido.');
+    error.code = 'INVALID_USER_INPUT';
+    throw error;
   }
   const salt = crypto.randomBytes(16).toString('hex');
-  const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
+  const passwordHash = (await scrypt(password, salt, 64)).toString('hex');
   db.prepare('INSERT INTO users (id, email, password_hash, salt, role, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     .run(crypto.randomUUID(), normalizedEmail, passwordHash, salt, role, new Date().toISOString());
 }
