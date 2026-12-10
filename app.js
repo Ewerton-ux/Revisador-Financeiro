@@ -529,7 +529,12 @@
   function exportarCsv() {
     const lista = clientesFiltrados();
     const colunas = ['Nome', 'CPF', 'Telefone', 'Processo', 'Data Prevista', 'Valor', 'Situação', 'Responsável', 'Observações'];
-    const linhas = [colunas.map((c) => '"' + c.replace(/"/g, '""') + '"').join(';')];
+    const protegerFormula = (valor) => {
+      const texto = String(valor == null ? '' : valor);
+      return /^[\u0000-\u0020]*[=+@-]/.test(texto) ? "'" + texto : texto;
+    };
+    const escaparCsv = (valor) => '"' + protegerFormula(valor).replace(/"/g, '""') + '"';
+    const linhas = [colunas.map(escaparCsv).join(';')];
     lista.forEach((c) => {
       const vals = [
         c.nome,
@@ -542,7 +547,7 @@
         c.responsavel,
         c.observacoes
       ];
-      linhas.push(vals.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(';'));
+      linhas.push(vals.map(escaparCsv).join(';'));
     });
     const blob = new Blob(['\uFEFF' + linhas.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
