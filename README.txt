@@ -124,6 +124,12 @@ confirmação), adicionar categoria, exportar e importar backup.
 - As notificações dependem da permissão do navegador e da página
   continuar aberta. Com o navegador totalmente fechado, NÃO há alertas.
 - Os dados trafegam entre os aparelhos e o servidor hospedado. Use HTTPS.
+- O servidor valida os campos e limites dos dados antes de gravá-los, exige
+  origem do mesmo site nas operações que alteram dados e limita tentativas de
+  login e criação de contas. Configure HTTPS, NODE_ENV=production e um
+  SESSION_SECRET aleatório com pelo menos 32 caracteres na hospedagem.
+- Valores iniciados por caracteres de fórmula são neutralizados na exportação
+  CSV para reduzir riscos ao abrir o arquivo em aplicativos de planilha.
 - WhatsApp continua abrindo uma mensagem para revisão; não há envio automático.
 
 9. BACKUP E RESTAURAÇÃO
